@@ -54,6 +54,9 @@
   .pvpage { position: relative; flex: none; width: 210mm; height: 297mm; background: #fff; box-shadow: 0 2px 14px rgba(0,0,0,.18); overflow: hidden; color: #000; font-family: "Source Sans 3", "Source Sans Pro", Arial, sans-serif; }
   .pvpage > * { position: absolute; }
   .pvpage .t { white-space: pre; line-height: 1; font-kerning: none; font-feature-settings: "liga" 0; }
+  .infobtn { width: 22px; height: 22px; padding: 0; border-radius: 50%; border: 1.5px solid var(--mut); background: #fff; color: var(--mut); font: italic 700 13px/1 Georgia, serif; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+  .infobtn:hover, .infobtn[aria-expanded="true"] { background: var(--acc); border-color: var(--acc); color: #fff; }
+  .infotip { background: #f1f6f8; border: 1px solid #cfe0e7; border-radius: 8px; padding: 9px 11px; font-size: 12.5px; color: var(--ink); line-height: 1.45; margin-top: 8px; }
   .sigrow { display: flex; align-items: center; gap: 14px; }
   #sigThumb { height: 48px; max-width: 160px; object-fit: contain; border: 1px dashed #d1d5db; border-radius: 6px; padding: 4px; background: #fff; }
   label.chk { flex-direction: row; align-items: center; gap: 8px; color: var(--ink); }
@@ -196,7 +199,8 @@
       <div class="gap">
         <div class="sigrow">
           <img id="sigThumb" alt="" hidden>
-          <label class="chk"><input type="checkbox" id="sigOn" checked> Unterschrift in den Brief einfügen</label>
+          <label class="chk"><input type="checkbox" id="sigOn"> Unterschrift in den Brief einfügen</label>
+          <button type="button" class="infobtn" id="sigInfoBtn" aria-expanded="false" aria-controls="sigInfo" aria-label="Hinweise zur Unterschrift" title="Hinweise zur Unterschrift">i</button>
         </div>
         <div class="sigbtns">
           <label class="filebtn">Bild hochladen<input type="file" id="sigFile" accept="image/png,image/jpeg,image/webp" hidden></label>
@@ -209,7 +213,7 @@
             <button type="button" class="ghost sm" id="padClear">Löschen</button></div>
         </div>
       </div>
-      <div class="hint">Am besten ein Foto oder Scan deiner Unterschrift auf weißem Papier. Der weiße Hintergrund wird entfernt. Das Bild bleibt nur in diesem Browser gespeichert.</div>
+      <div class="infotip" id="sigInfo" hidden>Am besten ein Foto oder Scan deiner Unterschrift auf weißem Papier. Der weiße Hintergrund wird entfernt. Das Bild bleibt nur in diesem Browser gespeichert.<br><b>Optimale Größe:</b> Querformat, etwa 3:1, zum Beispiel 900 × 300 Pixel (mindestens 600 Pixel breit). Dicker dunkler Stift, Unterschrift füllt das Bild fast aus, weißer Rand klein. Überstehende Ränder werden automatisch abgeschnitten. Im Brief ist die Unterschrift höchstens 15 mm hoch und 55 mm breit.</div>
     </fieldset>
 
     <div class="actions">
@@ -393,7 +397,7 @@ function layoutLetter(v, sig) {
   });
 
   /* Gruss + Unterschrift + Anlagen */
-  const gap = 3 * LH;
+  const gap = sig ? Math.max(3 * LH, sig.mmH + 3) : 1.5 * LH;
   ensure(LH + PARA + gap + LH);
   if (v.gruss) para(v.gruss, 11, false, PARA);
   if (sig) cur.push({ k: 'i', x: 25, y: y + gap - sig.mmH - 0.5, w: sig.mmW, h: sig.mmH });
@@ -620,7 +624,7 @@ $('sigFile').addEventListener('change', e => {
     }
     ctx.putImageData(id, 0, 0); URL.revokeObjectURL(url);
     const r = cropToSig(c);
-    if (!r) setStatus('Im Bild wurde keine Unterschrift erkannt.', 'err'); else { setSig(r); setStatus('Unterschrift übernommen.', 'ok'); }
+    if (!r) setStatus('Im Bild wurde keine Unterschrift erkannt.', 'err'); else { setSig(r); $('sigOn').checked = true; render(); setStatus('Unterschrift übernommen.', 'ok'); }
     e.target.value = '';
   };
   im.onerror = () => setStatus('Das Bild konnte nicht gelesen werden.', 'err');
@@ -628,6 +632,7 @@ $('sigFile').addEventListener('change', e => {
 });
 $('sigRemove').addEventListener('click', () => setSig(null));
 $('sigOn').addEventListener('change', render);
+$('sigInfoBtn').addEventListener('click', () => { const o = $('sigInfo').hidden; $('sigInfo').hidden = !o; $('sigInfoBtn').setAttribute('aria-expanded', String(o)); });
 $('sigDrawBtn').addEventListener('click', () => { $('padWrap').hidden = !$('padWrap').hidden; });
 const pad = $('pad'), pctx = pad.getContext('2d'); let drawing = false, drew = false;
 pctx.lineWidth = 5; pctx.lineCap = 'round'; pctx.lineJoin = 'round'; pctx.strokeStyle = '#000';
@@ -639,7 +644,7 @@ $('padClear').addEventListener('click', () => { pctx.clearRect(0, 0, pad.width, 
 $('padOk').addEventListener('click', () => {
   const r = drew && cropToSig(pad);
   if (!r) { setStatus('Bitte zuerst im Feld unterschreiben.', 'err'); return; }
-  setSig(r); pctx.clearRect(0, 0, pad.width, pad.height); drew = false; $('padWrap').hidden = true; setStatus('Unterschrift übernommen.', 'ok');
+  setSig(r); $('sigOn').checked = true; render(); pctx.clearRect(0, 0, pad.width, pad.height); drew = false; $('padWrap').hidden = true; setStatus('Unterschrift übernommen.', 'ok');
 });
 function sigForPdf() {
   if (!sig || !$('sigOn').checked || !sig.img || !sig.img.complete) return null;
