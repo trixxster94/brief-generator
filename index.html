@@ -902,12 +902,14 @@ function addrSearch(strId, ortId) {
   const wrap = el('div', 'acwrap'); inp.parentNode.insertBefore(wrap, inp); wrap.append(inp);
   const list = el('div', 'aclist'); list.hidden = true; wrap.append(list);
   inp.setAttribute('autocomplete', 'off');
-  let tm = 0, seq = 0, items = [], act = -1;
+  let tm = 0, seq = 0, items = [], act = -1, quiet = false;
   const hide = () => { list.hidden = true; act = -1; };
   const pick = a => {
     inp.value = a.street + (a.housenumber ? ' ' + a.housenumber : '');
     ort.value = (a.postcode ? a.postcode + ' ' : '') + a.city;
-    hide(); inp.dispatchEvent(new Event('input', { bubbles: true })); ort.dispatchEvent(new Event('input', { bubbles: true }));
+    clearTimeout(tm); seq++; quiet = true;
+    inp.dispatchEvent(new Event('input', { bubbles: true })); ort.dispatchEvent(new Event('input', { bubbles: true }));
+    quiet = false; hide();
   };
   const show = (arr, msg) => {
     list.replaceChildren(); items = arr; act = -1;
@@ -940,7 +942,7 @@ function addrSearch(strId, ortId) {
       show(out.slice(0, 8), out.length ? '' : 'Keine passende Adresse gefunden. Eingabe bleibt wie getippt.');
     } catch (e) { if (my === seq) show([], 'Adresssuche nicht erreichbar. Bitte Adresse von Hand eintragen.'); }
   }
-  inp.addEventListener('input', () => { clearTimeout(tm); tm = setTimeout(query, 350); });
+  inp.addEventListener('input', () => { if (quiet) return; clearTimeout(tm); tm = setTimeout(query, 350); });
   inp.addEventListener('keydown', e => {
     const bs = [...list.querySelectorAll('button')]; if (list.hidden || !bs.length) return;
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); act = (act + (e.key === 'ArrowDown' ? 1 : -1) + bs.length) % bs.length; bs.forEach((b, i) => b.classList.toggle('act', i === act)); }
