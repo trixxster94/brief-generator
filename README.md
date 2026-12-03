@@ -1,44 +1,73 @@
-# Brief-Generator (DIN 5008, Form B)
+<div align="center">
 
-Ein Formular im Browser, das aus Absender, Empfänger und Text einen fertigen Geschäftsbrief nach DIN 5008 Form B als PDF erzeugt. Es gibt keinen Server und kein Konto. Die Seite besteht aus einer einzigen `index.html` plus einer lokal mitgelieferten Bibliothek.
+<img src="docs/logo.svg" alt="Logo des Brief-Generators" width="96" height="96">
 
-## Funktionen
+# Brief-Generator
 
-- Layout nach DIN 5008 Form B: Anschriftfeld, Informationsblock, Faltmarken, Betreff, Seitenzahl ab Seite 2
-- Live-Vorschau mit denselben Zeilen- und Seitenumbrüchen wie im PDF
-- Texteditor mit Fett, Kursiv, Unterstrichen, Ausrichtung, Aufzählung, Nummerierung, Textfarbe, Textmarker und Tabellen
-- Anrede zur Auswahl, Datum und „Ihre Nachricht vom“ mit Kalender
-- Unterschrift per Bildupload (weißer Hintergrund wird entfernt) oder zum Zeichnen
-- Anhänge (PDF, JPG, PNG) werden als weitere Seiten ans PDF gehängt, die Dateinamen erscheinen unter „Anlagen“
-- Adresssuche für Straße und Hausnummer, die PLZ und Ort automatisch ausfüllt (optional, siehe Datenschutz)
-- Schrift Source Sans 3 ist eingebettet
+**Geschäftsbriefe nach DIN 5008 Form B im Browser schreiben und als PDF speichern.**
 
-## Benutzen
+Kein Konto, kein Server, keine Werbung. Deine Briefe bleiben auf deinem Gerät.
 
-Online über GitHub Pages: `https://trixxster94.github.io/brief-generator/`
+[![Live-Demo](https://img.shields.io/badge/Live--Demo-öffnen-1f6f8b?style=for-the-badge)](https://trixxster94.github.io/brief-generator/)
+[![Lizenz: MIT](https://img.shields.io/badge/Lizenz-MIT-2ea44f?style=for-the-badge)](LICENSE)
+![Ohne Server](https://img.shields.io/badge/Ohne-Server-6e7781?style=for-the-badge)
+![Normgerecht](https://img.shields.io/badge/DIN-5008%20Form%20B-1f6f8b?style=for-the-badge)
 
-Lokal: `index.html` im Browser öffnen. Die Adresssuche kann je nach Browser bei `file://` eingeschränkt sein. Dann hilft ein kleiner lokaler Server, zum Beispiel `python3 -m http.server`.
+<br>
 
-## Auf GitHub Pages veröffentlichen
+<img src="docs/screenshot.png" alt="Screenshot: Formular links, Live-Vorschau des Briefs rechts" width="900">
 
-1. Neues öffentliches Repository anlegen und alle Dateien dieses Ordners hochladen.
-2. Im Repository unter *Settings → Pages* als Quelle „Deploy from a branch“, Branch `main` und Ordner `/ (root)` wählen.
-3. Nach kurzer Zeit ist die Seite unter der angezeigten Adresse erreichbar.
+</div>
 
-Das kostet nichts, solange das Repository öffentlich ist.
+---
+
+## Was kann er?
+
+| | |
+|---|---|
+| 📄 **Normgerechtes Layout** | Anschriftfeld, Informationsblock, Faltmarken, Betreff und Seitenzahl nach DIN 5008 Form B |
+| 👀 **Live-Vorschau** | Die Vorschau nutzt dieselben Zeilen- und Seitenumbrüche wie das PDF. Was du siehst, bekommst du. |
+| ✍️ **Texteditor** | Fett, Kursiv, Unterstrichen, Ausrichtung, Listen, Textfarbe, Textmarker und Tabellen |
+| 🖋️ **Unterschrift** | Per Bildupload (weißer Hintergrund wird entfernt) oder direkt zeichnen |
+| 📎 **Anhänge** | PDF, JPG und PNG werden als weitere Seiten ans PDF angehängt, die Dateinamen erscheinen unter „Anlagen“ |
+| 📍 **Adresssuche** | Straße und Hausnummer eintippen, PLZ und Ort füllen sich beim Auswählen von selbst (optional) |
+| 🔤 **Eingebettete Schrift** | Source Sans 3 steckt im PDF. Es wird keine Schrift von Dritten geladen. |
+| 💾 **Absender merken** | Name und Adresse bleiben im Browser gespeichert, damit du sie nicht jedes Mal eingibst |
+
+## Schnellstart
+
+1. Öffne die [Live-Demo](https://trixxster94.github.io/brief-generator/).
+2. Trag Absender, Empfänger, Betreff und Text ein.
+3. Klick auf **„Als PDF speichern“**.
+
+Lokal nutzen: Lade das Repository herunter und öffne `index.html` im Browser. Für die Adresssuche kann ein kleiner lokaler Server nötig sein, zum Beispiel mit `python3 -m http.server`.
 
 ## Datenschutz
 
-- Dein Brieftext, Empfänger, Unterschrift und Anhänge verlassen den Browser nicht. Das PDF entsteht lokal.
-- Absenderdaten und Unterschrift werden nur im `localStorage` deines Browsers gespeichert, damit du sie nicht jedes Mal neu eingeben musst. Ab Werk ist nichts vorausgefüllt.
-- Nur die Adresssuche kontaktiert einen externen Dienst: Der Text, den du in das Feld „Str. + Hausnr.“ tippst, geht an `photon.komoot.io`. Wenn du das nicht möchtest, entferne in `index.html` die Zeile `addrSearch('eStr', 'eOrt'); addrSearch('sStr', 'sOrt');`.
-- Es werden keine Schriften, Skripte oder Tracker von Dritten geladen.
+- Brieftext, Empfänger, Unterschrift und Anhänge verlassen den Browser nicht. Das PDF entsteht lokal.
+- Absenderdaten und Unterschrift liegen nur im `localStorage` deines Browsers. Ab Werk ist nichts vorausgefüllt.
+- Nur die Adresssuche kontaktiert einen externen Dienst: Der Text im Feld „Str. + Hausnr.“ geht an `photon.komoot.io`. Wenn du das nicht möchtest, entferne in `index.html` die Zeile `addrSearch('eStr', 'eOrt'); addrSearch('sStr', 'sOrt');`.
+- Es werden keine Skripte, Schriften oder Tracker von Dritten geladen.
+
+## Aufbau
+
+```
+index.html          die komplette Anwendung (Formular, Vorschau, PDF-Erzeugung)
+vendor/             pdf-lib, lokal mitgeliefert
+docs/               Logo und Screenshot für diese README
+```
+
+Das PDF wird ohne Hilfsbibliothek selbst geschrieben. Nur das Anhängen fremder PDFs übernimmt [pdf-lib](https://github.com/Hopding/pdf-lib).
 
 ## Hinweise
 
-- Das Layout orientiert sich an DIN 5008 Form B (Seitenränder links 25 mm, rechts 20 mm, Anschriftfeld ab 45 mm, Faltmarken bei 105 und 210 mm). Es ist keine zertifizierte Umsetzung der Norm. Prüfe vor wichtigen Briefen das Ergebnis.
+- Das Layout orientiert sich an DIN 5008 Form B (Seitenränder links 25 mm und rechts 20 mm, Anschriftfeld ab 45 mm, Faltmarken bei 105 und 210 mm). Es ist keine zertifizierte Umsetzung der Norm. Prüfe wichtige Briefe vor dem Versand.
 - Der öffentliche Photon-Dienst ist für faire Nutzung gedacht. Bei hoher Last ist ein eigener Photon-Server oder ein anderer Anbieter sinnvoll.
+
+## Mitmachen
+
+Fehler gefunden oder eine Idee? Eröffne gern ein [Issue](../../issues). Pull Requests sind willkommen.
 
 ## Lizenz
 
-MIT, siehe `LICENSE`. Drittanbieter-Komponenten siehe `THIRD-PARTY.md`.
+[MIT](LICENSE). Drittanbieter-Komponenten (Source Sans 3, pdf-lib, Photon/OpenStreetMap) stehen in [THIRD-PARTY.md](THIRD-PARTY.md).
